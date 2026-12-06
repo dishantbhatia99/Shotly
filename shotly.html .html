@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0b">
+<title>Shotly</title>
+<style>
+:root{--bg:#0c0c0b;--ink:#f3efe6;--dim:#8f8a7e;--brass:#d6b25e;--line:rgba(243,239,230,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+/* HOME */
+#home{justify-content:center;align-items:center;text-align:center;padding:32px;gap:18px;
+ background:radial-gradient(circle at 50% 30%,#2a2619 0,#0c0c0b 65%)}
+.logo{width:112px;height:112px;border-radius:30px;background:linear-gradient(145deg,#3a3526,#15130e);border:1px solid #5a4f33;
+ display:grid;place-items:center;box-shadow:0 20px 50px #0008}
+.logo i{width:56px;height:56px;border-radius:50%;border:3px solid var(--brass);display:block;position:relative;
+ background:radial-gradient(circle at 35% 35%,#6a7a8a,#10161c 60%)}
+.logo i:after{content:"";position:absolute;inset:-16px;border:1px solid #d6b25e55;border-radius:16px}
+h1{margin:6px 0 0;font-size:40px;letter-spacing:-1px;font-weight:700}
+.tag{color:var(--dim);max-width:280px;line-height:1.45;margin:0}
+.btn{background:var(--brass);color:#1a1608;font-weight:700;padding:15px 44px;border-radius:40px;font-size:17px;margin-top:10px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line);margin-top:0;padding:12px 30px;font-size:15px;font-weight:500}
+/* CAMERA */
+#cam{background:#000}
+.stage{position:relative;flex:1;overflow:hidden;background:#000}
+video,#snap{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#snap{display:none}
+.overlay{position:absolute;inset:0;pointer-events:none}
+.grid line{stroke:rgba(255,255,255,.35);stroke-width:1}
+.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
+ padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 12px;background:linear-gradient(#000a,transparent);z-index:3}
+.chip{padding:8px 13px;border-radius:20px;background:#0007;border:1px solid var(--line);font-size:13px;backdrop-filter:blur(8px)}
+.chip.act{background:var(--brass);color:#1a1608;border-color:var(--brass)}
+.sugg{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:3;padding:9px 16px;border-radius:22px;
+ background:#000b;border:1px solid var(--brass);font-size:14px;max-width:86%;text-align:center;transition:opacity .25s;white-space:nowrap}
+.target{position:absolute;width:64px;height:64px;border:2px solid var(--brass);border-radius:10px;pointer-events:none;
+ transition:left .45s,top .45s;z-index:2;display:none}
+.zoom{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
+.zoom button{width:40px;height:40px;border-radius:50%;background:#0007;border:1px solid var(--line);font-size:13px}
+.zoom button.act{background:var(--brass);color:#111}
+.level{position:absolute;left:50%;top:50%;width:120px;height:2px;margin-left:-60px;background:#fff8;z-index:2;transition:transform .12s,background .2s}
+.level.ok{background:#7fe08a}
+.bar{background:#0c0c0b;padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 14px)}
+.filters{display:flex;gap:10px;overflow-x:auto;padding:4px 14px 12px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.f{flex:none;padding:8px 14px;border-radius:18px;border:1px solid var(--line);font-size:13px;color:var(--dim)}
+.f.act{color:#1a1608;background:var(--brass);border-color:var(--brass)}
+.ctrl{display:flex;justify-content:space-around;align-items:center;padding:0 10px}
+.shutter{width:76px;height:76px;border-radius:50%;border:4px solid var(--ink);display:grid;place-items:center}
+.shutter b{width:58px;height:58px;border-radius:50%;background:var(--ink);transition:transform .1s}
+.shutter:active b{transform:scale(.88)}
+.thumb{width:50px;height:50px;border-radius:12px;border:1px solid var(--line);background:#222 center/cover;overflow:hidden}
+.round{width:50px;height:50px;border-radius:50%;border:1px solid var(--line);font-size:20px}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+/* GALLERY */
+#gal{background:var(--bg)}
+.gh{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px;font-size:20px;font-weight:600}
+.gh button{font-size:24px;padding:0 8px}
+.gg{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;align-content:start}
+.gg img{width:100%;aspect-ratio:1;object-fit:cover;background:#222}
+.empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:60px 20px}
+#view{position:absolute;inset:0;background:#000;z-index:20;display:none;flex-direction:column}
+#view.on{display:flex}
+#view img{flex:1;min-height:0;object-fit:contain;width:100%}
+.vb{display:flex;justify-content:space-around;padding:14px 10px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.toast{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;z-index:30;pointer-events:none}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen on">
+  <div class="logo"><i></i></div>
+  <h1>Shotly</h1>
+  <p class="tag">Better photos with live tips, grid, level and film looks. Free.</p>
+  <button class="btn" id="start">Open camera</button>
+  <button class="btn ghost" id="toGal">My photos</button>
+</section>
+
+<!-- CAMERA -->
+<section id="cam" class="screen">
+  <div class="stage" id="stage">
+    <video id="v" playsinline autoplay muted></video>
+    <canvas id="snap"></canvas>
+    <svg class="overlay grid" id="grid" preserveAspectRatio="none" viewBox="0 0 3 3">
+      <line x1="1" y1="0" x2="1" y2="3" vector-effect="non-scaling-stroke"/>
+      <line x1="2" y1="0" x2="2" y2="3" vector-effect="non-scaling-stroke"/>
+      <line x1="0" y1="1" x2="3" y2="1" vector-effect="non-scaling-stroke"/>
+      <line x1="0" y1="2" x2="3" y2="2" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="level" id="level"></div>
+    <div class="target" id="target"></div>
+    <div class="top">
+      <button class="chip" id="back">← Home</button>
+      <div style="display:flex;gap:8px">
+        <button class="chip act" id="tGrid">Grid</button>
+        <button class="chip act" id="tTips">Tips</button>
+        <button class="chip" id="tTimer">Timer off</button>
+      </div>
+    </div>
+    <div class="sugg" id="sugg">Starting camera…</div>
+    <div class="zoom" id="zoom"><button class="act" data-z="1">1x</button><button data-z="2">2x</button><button data-z="3">3x</button></div>
+    <div class="flash" id="flash"></div>
+  </div>
+  <div class="bar">
+    <div class="filters" id="filters"></div>
+    <div class="ctrl">
+      <button class="thumb" id="thumb" aria-label="Gallery"></button>
+      <button class="shutter" id="shut" aria-label="Take photo"><b></b></button>
+      <button class="round" id="flip" aria-label="Switch camera">⟲</button>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gal" class="screen">
+  <div class="gh"><button id="gBack">←</button>My photos</div>
+  <div class="gg" id="gg"></div>
+  <div id="view"><img id="vimg" alt=""><div class="vb">
+    <button class="chip" id="vClose">Close</button>
+    <button class="chip" id="vSave">Save to phone</button>
+    <button class="chip" id="vDel">Delete</button></div></div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const FILTERS={
+ 'Normal':'none',
+ 'Digicam':'contrast(1.15) saturate(1.3) brightness(1.05)',
+ 'CCD 2005':'contrast(1.1) saturate(1.45) hue-rotate(-8deg) brightness(1.08)',
+ 'Film':'sepia(.25) contrast(1.1) saturate(1.2)',
+ 'Vintage':'sepia(.55) contrast(.95) brightness(1.05)',
+ 'Noir':'grayscale(1) contrast(1.25)',
+ 'Fade':'contrast(.85) brightness(1.12) saturate(.8)',
+ 'Golden':'sepia(.3) saturate(1.5) brightness(1.08) hue-rotate(-12deg)',
+ 'Cool':'saturate(1.1) hue-rotate(12deg) brightness(1.03)'
+};
+let filter='Normal',facing='environment',stream=null,zoom=1,tips=true,timer=0,sx=0,sy=0;
+let beta=null,gamma=null;
+const v=$('#v');
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on')}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1800)}
+
+/* ---- Storage: IndexedDB ---- */
+let db;
+const open=indexedDB.open('shotly',1);
+open.onupgradeneeded=()=>open.result.createObjectStore('p',{keyPath:'id'});
+open.onsuccess=()=>{db=open.result;refreshThumb()};
+const tx=m=>db.transaction('p',m).objectStore('p');
+const all=()=>new Promise(r=>{const q=tx('readonly').getAll();q.onsuccess=()=>r(q.result.sort((a,b)=>b.id-a.id))});
+const put=o=>new Promise(r=>{tx('readwrite').put(o).onsuccess=r});
+const del=id=>new Promise(r=>{tx('readwrite').delete(id).onsuccess=r});
+async function refreshThumb(){const a=await all();const t=$('#thumb');
+ t.style.backgroundImage=a[0]?`url(${URL.createObjectURL(a[0].blob)})`:'none'}
+
+/* ---- Camera ---- */
+async function startCam(){
+ stopCam();
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:false});
+  v.srcObject=stream;
+  $('#sugg').textContent='Look around for a good shot';
+  applyFilter();applyZoom();
+ }catch(e){$('#sugg').textContent='Camera blocked. Allow camera permission and reopen.'}
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function applyFilter(){v.style.filter=FILTERS[filter];v.style.transform=`scale(${zoom})${facing==='user'?' scaleX(-1)':''}`}
+function applyZoom(){applyFilter()}
+
+/* filters UI */
+const fe=$('#filters');
+Object.keys(FILTERS).forEach(n=>{const b=document.createElement('button');b.className='f'+(n===filter?' act':'');b.textContent=n;
+ b.onclick=()=>{filter=n;fe.querySelectorAll('.f').forEach(x=>x.classList.remove('act'));b.classList.add('act');applyFilter()};fe.appendChild(b)});
+
+/* zoom */
+$('#zoom').onclick=e=>{const z=e.target.dataset.z;if(!z)return;zoom=+z;
+ document.querySelectorAll('#zoom button').forEach(b=>b.classList.toggle('act',b===e.target));applyZoom()};
+
+/* toggles */
+$('#tGrid').onclick=e=>{const g=$('#grid');const on=g.style.display!=='none';g.style.display=on?'none':'block';e.target.classList.toggle('act',!on)};
+$('#tTips').onclick=e=>{tips=!tips;e.target.classList.toggle('act',tips);$('#sugg').style.opacity=tips?1:0;$('#target').style.display=tips?$('#target').style.display:'none'};
+$('#tTimer').onclick=e=>{timer=timer===0?3:timer===3?10:0;e.target.textContent=timer?`Timer ${timer}s`:'Timer off';e.target.classList.toggle('act',!!timer)};
+$('#flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
+
+/* ---- Live suggestions (brightness + subject position + level) ---- */
+const an=document.createElement('canvas');an.width=48;an.height=48;const ac=an.getContext('2d',{willReadFrequently:true});
+setInterval(()=>{
+ if(!tips||!stream||!$('#cam').classList.contains('on')||v.readyState<2)return;
+ ac.drawImage(v,0,0,48,48);const d=ac.getImageData(0,0,48,48).data;
+ let lum=0,wx=0,wy=0,wt=0;const L=[];
+ for(let i=0;i<d.length;i+=4){L.push(.3*d[i]+.59*d[i+1]+.11*d[i+2])}
+ lum=L.reduce((a,b)=>a+b,0)/L.length;
+ // find high-contrast region (subject guess)
+ for(let y=1;y<47;y++)for(let x=1;x<47;x++){
+  const c=L[y*48+x],g=Math.abs(c-L[y*48+x+1])+Math.abs(c-L[(y+1)*48+x]);
+  if(g>14){wx+=x*g;wy+=y*g;wt+=g}}
+ let msg='Nice. Hold steady',tgt=null;
+ if(lum<55)msg='Too dark. Find more light';
+ else if(lum>205)msg='Too bright. Turn away from the sun';
+ else if(wt>300){
+  sx=wx/wt/48;sy=wy/wt/48;
+  const tx=sx<.5?1/3:2/3,ty=sy<.5?1/3:2/3;
+  if(Math.hypot(sx-tx,sy-ty)>.14){msg=sx<.5?'Move subject to the left third':'Move subject to the right third';tgt=[tx,ty]}
+  else msg='Great composition. Shoot now'
+ }
+ if(beta!==null&&Math.abs(gamma)>6&&Math.abs(gamma)<60&&!tgt)msg='Tilt phone to level the horizon';
+ $('#sugg').textContent=msg;
+ const t=$('#target'),st=$('#stage').getBoundingClientRect();
+ if(tgt){t.style.display='block';t.style.left=tgt[0]*st.width-32+'px';t.style.top=tgt[1]*st.height-32+'px'}else t.style.display='none';
+},700);
+
+/* level */
+function onOri(e){beta=e.beta;gamma=e.gamma;
+ const a=Math.max(-45,Math.min(45,gamma||0));const l=$('#level');
+ l.style.transform=`rotate(${-a}deg)`;l.classList.toggle('ok',Math.abs(a)<2)}
+function enableLevel(){
+ if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)
+  DeviceOrientationEvent.requestPermission().then(r=>r==='granted'&&addEventListener('deviceorientation',onOri)).catch(()=>{});
+ else addEventListener('deviceorientation',onOri)}
+
+/* ---- Capture ---- */
+async function shoot(){
+ const flash=$('#flash');
+ if(timer){for(let i=timer;i>0;i--){$('#sugg').textContent=String(i);await new Promise(r=>setTimeout(r,1000))}}
+ const w=v.videoWidth,h=v.videoHeight;if(!w)return;
+ const c=$('#snap');const sw=w/zoom,sh=h/zoom;c.width=w;c.height=h;
+ const x=c.getContext('2d');x.filter=FILTERS[filter];
+ x.save();if(facing==='user'){x.translate(w,0);x.scale(-1,1)}
+ x.drawImage(v,(w-sw)/2,(h-sh)/2,sw,sh,0,0,w,h);x.restore();
+ x.filter='none';
+ if(filter==='CCD 2005'||filter==='Digicam'){ // date stamp
+  const d=new Date(),s=`'${String(d.getFullYear()).slice(2)} ${d.getMonth()+1} ${d.getDate()}`;
+  x.font=`${Math.round(h*.035)}px monospace`;x.fillStyle='#ff9a2e';x.textAlign='right';x.fillText(s,w-w*.04,h-h*.04)}
+ if(filter==='Film'||filter==='Vintage'){ // grain
+  const id=x.getImageData(0,0,w,h),p=id.data;
+  for(let i=0;i<p.length;i+=16){const n=(Math.random()-.5)*28;p[i]+=n;p[i+1]+=n;p[i+2]+=n}x.putImageData(id,0,0)}
+ flash.style.transition='none';flash.style.opacity=.85;requestAnimationFrame(()=>{flash.style.transition='opacity .3s';flash.style.opacity=0});
+ c.toBlob(async b=>{await put({id:Date.now(),blob:b});refreshThumb();toast('Photo saved')},'image/jpeg',.93);
+}
+$('#shut').onclick=shoot;
+
+/* ---- Navigation ---- */
+$('#start').onclick=()=>{show('#cam');enableLevel();startCam()};
+$('#back').onclick=()=>{stopCam();show('#home')};
+$('#toGal').onclick=()=>{show('#gal');renderGal()};
+$('#thumb').onclick=()=>{stopCam();show('#gal');renderGal()};
+$('#gBack').onclick=()=>{show('#home')};
+
+/* ---- Gallery ---- */
+let cur=null;
+async function renderGal(){
+ const a=await all(),g=$('#gg');g.innerHTML='';
+ if(!a.length){g.innerHTML='<div class="empty">No photos yet. Open the camera and take your first shot.</div>';return}
+ a.forEach(p=>{const i=new Image();i.src=URL.createObjectURL(p.blob);i.onclick=()=>{cur=p;$('#vimg').src=i.src;$('#view').classList.add('on')};g.appendChild(i)})}
+$('#vClose').onclick=()=>$('#view').classList.remove('on');
+$('#vDel').onclick=async()=>{await del(cur.id);$('#view').classList.remove('on');renderGal();refreshThumb()};
+$('#vSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(cur.blob);a.download=`shotly-${cur.id}.jpg`;a.click();toast('Saved to Downloads')};
+</script>
+</body>
+</html>
